@@ -1,0 +1,124 @@
+/* Zusatz-Styles nur für die Seite "Flugpläne" (ergänzt style.css) */
+
+body.flugplan main { max-width: 1000px; }
+
+/* Kopfbereich */
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(500px 200px at 100% 0, rgba(91, 155, 255, 0.25), transparent 70%),
+    var(--panel);
+}
+.hero h2 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); }
+.hero p  { margin: 4px 0 0; color: #9db4e0; }
+
+.clock { text-align: right; }
+.clock span {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #5b9bff;
+}
+.clock small { color: #7a8194; }
+
+/* Suche + Umschalter */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.controls input {
+  flex: 1 1 240px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.controls input:focus { outline: 2px solid #5b9bff; outline-offset: 1px; }
+
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button {
+  padding: 10px 14px;
+  border: 0;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.seg button:hover { background: var(--line); }
+.seg button.on { background: #2b4f8f; }
+
+/* Tabellen-Karten */
+.panel {
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+.panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 20px;
+  font-size: 1.3rem;
+  background: linear-gradient(90deg, #223a6b, #1a2238);
+}
+.ico { font-size: 1.5rem; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+
+th {
+  padding: 11px 20px;
+  text-align: left;
+  font-size: 0.9rem;
+  color: #9db4e0;
+  background: rgba(91, 155, 255, 0.08);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+th:hover { color: #fff; }
+
+td { padding: 11px 20px; }
+tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+tbody tr { transition: background 0.15s; }
+tbody tr:hover { background: rgba(91, 155, 255, 0.12); }
+
+td.time { font-weight: 700; font-variant-numeric: tabular-nums; }
+td.empty { text-align: center; color: #7a8194; padding: 24px; }
+
+/* nächster Flug */
+tbody tr.next { background: rgba(91, 155, 255, 0.2); }
+.badge {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #0e1a33;
+  background: #5b9bff;
+}
+
+.hint { color: #7a8194; font-size: 0.9rem; text-align: center; }
+
+@media (max-width: 600px) {
+  .hero { flex-direction: column; align-items: flex-start; }
+  .clock { text-align: left; }
+  th, td { padding: 10px 12px; }
+}

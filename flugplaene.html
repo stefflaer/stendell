@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flugpläne – Stendell</title>
+  <link rel="icon" type="image/png" href="bilder/wappen.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="flugplaene.css">
+</head>
+<body class="flugplan">
+
+  <header>
+    <a class="brand" href="index.html">
+      <img class="logo" src="bilder/wappen.svg" alt="Wappen Brandenburg"
+           onerror="this.style.display='none'">
+      <h1>Stendell</h1>
+    </a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="flugplaene.html" class="active">✈ Flugpläne</a>
+      <a href="backrooms.html" class="secret">🚪 ???</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h2>Flughafen Stendell</h2>
+        <p>Ankommen. Abfliegen. Entdecken.</p>
+      </div>
+      <div class="clock" title="Uhrzeit in Stendell">
+        <span id="clock">--:--</span>
+        <small>Ortszeit</small>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input id="search" type="search" placeholder="Suchen: Flugnummer, Ziel, Flugzeug …" aria-label="Suchen">
+      <div class="seg" id="view">
+        <button data-view="all" class="on">Alle</button>
+        <button data-view="dep">🛫 Abflüge</button>
+        <button data-view="arr">🛬 Ankünfte</button>
+      </div>
+    </section>
+
+    <div id="board"></div>
+    <p class="hint">Tipp: Klicke auf eine Spaltenüberschrift, um zu sortieren. Der nächste Flug ist hervorgehoben.</p>
+  </main>
+
+  <footer>© Stendell</footer>
+
+  <script>
+    // ====== HIER FLÜGE EINTRAGEN / ÄNDERN ======
+    // nr = Flugnummer, city = Ziel bzw. Herkunft, type = Flugzeugtyp, time = Uhrzeit (HH:MM)
+    const sections = [
+      {
+        id: "dep", icon: "🛫", title: "Abflüge", cityLabel: "Ziel", timeLabel: "Abflug",
+        rows: [
+          { nr: "ST101", city: "Berlin (BER)",     type: "ATR 72-600",      time: "06:40" },
+          { nr: "ST203", city: "Hamburg (HAM)",    type: "ATR 72-600",      time: "08:25" },
+          { nr: "ST305", city: "München (MUC)",    type: "Airbus A320neo",  time: "10:50" },
+          { nr: "ST407", city: "Kopenhagen (CPH)", type: "Embraer E190",    time: "13:15" },
+          { nr: "ST509", city: "Frankfurt (FRA)",  type: "Airbus A320neo",  time: "15:40" },
+          { nr: "ST611", city: "Wien (VIE)",       type: "Embraer E190",    time: "18:05" },
+          { nr: "ST713", city: "Zürich (ZRH)",     type: "Airbus A320neo",  time: "20:20" }
+        ]
+      },
+      {
+        id: "arr", icon: "🛬", title: "Ankünfte", cityLabel: "Herkunft", timeLabel: "Ankunft",
+        rows: [
+          { nr: "ST102", city: "Berlin (BER)",     type: "ATR 72-600",      time: "07:55" },
+          { nr: "ST204", city: "Hamburg (HAM)",    type: "ATR 72-600",      time: "09:40" },
+          { nr: "ST306", city: "München (MUC)",    type: "Airbus A320neo",  time: "12:15" },
+          { nr: "ST408", city: "Kopenhagen (CPH)", type: "Embraer E190",    time: "14:40" },
+          { nr: "ST510", city: "Frankfurt (FRA)",  type: "Airbus A320neo",  time: "17:05" },
+          { nr: "ST612", city: "Wien (VIE)",       type: "Embraer E190",    time: "19:30" },
+          { nr: "ST714", city: "Zürich (ZRH)",     type: "Airbus A320neo",  time: "21:45" }
+        ]
+      }
+    ];
+    // ===========================================
+
+    const board  = document.getElementById("board");
+    const search = document.getElementById("search");
+    const state = {
+      query: "",
+      view: "all",
+      sort: { dep: { key: "time", dir: 1 }, arr: { key: "time", dir: 1 } }
+    };
+
+    // Uhrzeit in Deutschland (Berlin), unabhängig vom Standort des Besuchers
+    function nowBerlin() {
+      return new Date().toLocaleTimeString("de-DE",
+        { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+    }
+    function toMin(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+
+    function render() {
+      const now = toMin(nowBerlin());
+      const q = state.query.trim().toLowerCase();
+      let html = "";
+
+      sections.forEach(sec => {
+        if (state.view !== "all" && state.view !== sec.id) return;
+
+        // nächster Flug = erster Flug, der noch nicht vorbei ist
+        const next = sec.rows.slice()
+          .sort((a, b) => toMin(a.time) - toMin(b.time))
+          .find(r => toMin(r.time) >= now);
+
+        const s = state.sort[sec.id];
+        const rows = sec.rows
+          .filter(r => !q || (r.nr + " " + r.city + " " + r.type + " " + r.time).toLowerCase().includes(q))
+          .sort((a, b) => a[s.key].localeCompare(b[s.key], "de") * s.dir);
+
+        const th = (key, label) =>
+          `<th data-sec="${sec.id}" data-key="${key}">${label}<span class="arrow-ind">${
+            s.key === key ? (s.dir === 1 ? " ▲" : " ▼") : ""}</span></th>`;
+
+        html += `
+          <section class="panel">
+            <h3><span class="ico">${sec.icon}</span>${sec.title}</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  ${th("nr", "Flugnummer")}${th("city", sec.cityLabel)}${th("type", "Flugzeugtyp")}${th("time", sec.timeLabel)}
+                </tr></thead>
+                <tbody>
+                  ${rows.length ? rows.map(r => `
+                    <tr class="${r === next ? "next" : ""}">
+                      <td>${r.nr}${r === next ? '<span class="badge">Nächster</span>' : ""}</td>
+                      <td>${r.city}</td>
+                      <td>${r.type}</td>
+                      <td class="time">${r.time}</td>
+                    </tr>`).join("") : '<tr><td colspan="4" class="empty">Keine Treffer</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </section>`;
+      });
+      board.innerHTML = html;
+    }
+
+    // Sortieren per Klick auf Spaltenüberschrift
+    board.addEventListener("click", e => {
+      const th = e.target.closest("th");
+      if (!th) return;
+      const s = state.sort[th.dataset.sec];
+      if (s.key === th.dataset.key) s.dir *= -1;
+      else { s.key = th.dataset.key; s.dir = 1; }
+      render();
+    });
+
+    // Suche
+    search.addEventListener("input", () => { state.query = search.value; render(); });
+
+    // Umschalter Alle / Abflüge / Ankünfte
+    document.getElementById("view").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.view = b.dataset.view;
+      document.querySelectorAll("#view button").forEach(x => x.classList.toggle("on", x === b));
+      render();
+    });
+
+    // Uhr
+    function tick() { document.getElementById("clock").textContent = nowBerlin(); }
+    tick();
+    setInterval(() => { tick(); render(); }, 30000);
+
+    render();
+  </script>
+</body>
+</html>
