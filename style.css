@@ -1,97 +1,186 @@
+/* ====== EINSTELLUNGEN (hier kannst du schnell etwas anpassen) ====== */
+:root {
+  --slider-width: 900px;      /* maximale Breite des Bild-Sliders */
+  --slider-ratio: 2.07 / 1;   /* Seitenverhältnis (Breite / Höhe) */
+  --accent: #e8d44d;          /* Akzentfarbe (gelb) */
+  --bg: #12141a;
+  --panel: #1a1d26;
+  --line: #2a2e3b;
+  --text: #eceff4;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #12141a;
-  color: #eceff4;
+  color: var(--text);
+  background:
+    radial-gradient(900px 500px at 50% -100px, #1f2a44 0%, transparent 70%),
+    var(--bg);
 }
 
+/* ====== Kopfzeile ====== */
 header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 24px;
-  background: #1a1d26;
-  border-bottom: 1px solid #2a2e3b;
+  padding: 12px 24px;
+  background: rgba(26, 29, 38, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.logo { height: 40px; width: auto; display: block; }
 header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 1px; }
 
 nav { display: flex; gap: 8px; }
 nav a {
-  color: #eceff4;
+  color: var(--text);
   text-decoration: none;
   padding: 8px 14px;
   border-radius: 8px;
+  transition: background 0.2s;
 }
-nav a:hover, nav a.active { background: #2a2e3b; }
-nav a.secret { color: #e8d44d; }
+nav a:hover, nav a.active { background: var(--line); }
+nav a.secret { color: var(--accent); }
 
-main { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+main { max-width: var(--slider-width); margin: 0 auto; padding: 28px 16px; }
 
-/* Slider */
+/* ====== Bild-Slider ====== */
 .slider {
   position: relative;
+  width: 100%;
+  aspect-ratio: var(--slider-ratio);
   background: #000;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
+
 .slider img {
   display: block;
   width: 100%;
-  height: 420px;
+  height: 100%;
   object-fit: cover;
   opacity: 1;
-  transition: opacity 0.3s;
+  transition: opacity 0.25s;
 }
 .slider img.fade { opacity: 0; }
 
+/* Titel unten im Bild */
 .slider p {
   position: absolute;
   left: 0; right: 0; bottom: 0;
   margin: 0;
-  padding: 36px 16px 18px;
-  font-size: 1.4rem;
+  padding: 48px 20px 58px;       /* unten Platz für die Dock-Leiste */
+  font-size: clamp(1rem, 2.4vw, 1.4rem);
   font-weight: 700;
   text-align: center;
-  background: linear-gradient(transparent, rgba(0,0,0,0.8));
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+  transition: opacity 0.25s;
 }
+.slider p.fade { opacity: 0; }
 
+/* Pfeile (SVG, dadurch exakt mittig) */
 .arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(0,0,0,0.45);
-  color: #fff;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
-  font-size: 2rem;
-  width: 44px; height: 44px;
   border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
   cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
 }
-.arrow:hover { background: rgba(0,0,0,0.75); }
-.arrow.left { left: 12px; }
+.arrow:hover { background: rgba(0, 0, 0, 0.75); transform: translateY(-50%) scale(1.08); }
+.arrow.left  { left: 12px; }
 .arrow.right { right: 12px; }
 
-.dots {
+/* Dock-Leiste mit Punkten unten */
+.dock {
   position: absolute;
-  top: 12px; left: 0; right: 0;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  justify-content: center;
-  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
 }
-.dot {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  border: 0;
-  padding: 0;
-  background: rgba(255,255,255,0.4);
-  cursor: pointer;
-}
-.dot.on { background: #fff; }
 
-.content { padding: 24px 0; }
+/* Jeder Punkt hat eine große, leicht zu treffende Klickfläche */
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 0.3s;
+}
+
+.pip {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.5);
+  transition: width 0.3s, height 0.3s, background 0.3s;
+}
+.dot:hover .pip { background: rgba(255, 255, 255, 0.85); }
+
+/* Aktives Bild: breiter und dicker, mit Fortschrittsbalken */
+.dot.on { width: 56px; }
+.dot.on .pip {
+  width: 44px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 0;
+  background: #fff;
+  border-radius: 999px;
+}
+.dot.on .fill { animation: fill var(--dur, 8s) linear forwards; }
+.slider:hover .dot.on .fill { animation-play-state: paused; }  /* Pause bei Maus drauf */
+
+@keyframes fill {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+/* ====== Inhalt & Fußzeile ====== */
+.content { padding: 28px 0; }
+.content h2 { margin-top: 0; }
 
 footer {
   text-align: center;
@@ -101,11 +190,13 @@ footer {
 }
 
 @media (max-width: 600px) {
-  .slider img { height: 260px; }
-  .slider p { font-size: 1.1rem; }
+  header { padding: 10px 14px; }
+  .logo { height: 32px; }
+  header h1 { font-size: 1.3rem; }
+  .arrow { width: 38px; height: 38px; }
 }
 
-/* Backrooms-Seite */
+/* ====== Backrooms-Seite (backrooms.html) ====== */
 body.backrooms {
   background: #c9b84a;
   color: #4a4210;

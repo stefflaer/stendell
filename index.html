@@ -9,7 +9,11 @@
 <body>
 
   <header>
-    <h1>Stendell</h1>
+    <a class="brand" href="index.html">
+      <img class="logo" src="bilder/wappen.svg" alt="Wappen Brandenburg"
+           onerror="this.style.display='none'">
+      <h1>Stendell</h1>
+    </a>
     <nav>
       <a href="index.html" class="active">Home</a>
       <a href="backrooms.html" class="secret">🚪 ???</a>
@@ -21,9 +25,21 @@
     <section class="slider" id="slider">
       <img id="slide-img" src="" alt="">
       <p id="slide-caption"></p>
-      <button class="arrow left" id="prev" aria-label="Zurück">‹</button>
-      <button class="arrow right" id="next" aria-label="Weiter">›</button>
-      <div class="dots" id="dots"></div>
+
+      <button class="arrow left" id="prev" aria-label="Zurück">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="arrow right" id="next" aria-label="Weiter">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="dock" id="dots"></div>
     </section>
 
     <section class="content">
@@ -34,54 +50,80 @@
 
   <footer>© Stendell</footer>
 
+  <script src="slides.js"></script>
   <script>
-    // ====== HIER BILDER EINTRAGEN ======
-    // "src" = Pfad zur Bilddatei im Ordner "bilder", "title" = Überschrift unter dem Bild
-    const slides = [
-      { src: "futuristic-car.png", title: "Futuristische Technologien" },
-      { src: "stunning-airport.png", title: "Atemberaubender Flughafen" },
-      { src: "exotic-biodiversity.png", title: "Exotische Artenvielfalt" }
-    ];
-    const INTERVAL_MS = 8000; // 8 Sekunden
-    // ===================================
-
-    const img = document.getElementById("slide-img");
+    const slider  = document.getElementById("slider");
+    const img     = document.getElementById("slide-img");
     const caption = document.getElementById("slide-caption");
-    const dotsBox = document.getElementById("dots");
+    const dock    = document.getElementById("dots");
     let current = 0;
-    let timer;
 
-    slides.forEach((_, i) => {
+    slider.style.setProperty("--dur", INTERVAL_MS + "ms");
+
+    // Bilder vorladen, damit der Wechsel ohne Ruckeln klappt
+    slides.forEach(s => { const p = new Image(); p.src = s.src; });
+
+    // Punkte erzeugen (jeder Punkt hat einen Fortschrittsbalken)
+    slides.forEach((s, i) => {
       const d = document.createElement("button");
       d.className = "dot";
-      d.setAttribute("aria-label", "Bild " + (i + 1));
-      d.onclick = () => { show(i); restart(); };
-      dotsBox.appendChild(d);
+      d.setAttribute("aria-label", "Bild " + (i + 1) + ": " + s.title);
+      d.innerHTML = '<span class="pip"><span class="fill"></span></span>';
+      d.onclick = () => show(i);
+      dock.appendChild(d);
     });
+    const dots = dock.querySelectorAll(".dot");
 
-    function show(i) {
+    function show(i, instant) {
       current = (i + slides.length) % slides.length;
-      img.classList.add("fade");
-      setTimeout(() => {
+
+      // Bild + Text weich überblenden
+      const apply = () => {
         img.src = slides[current].src;
         img.alt = slides[current].title;
         caption.textContent = slides[current].title;
         img.classList.remove("fade");
-      }, 300);
-      document.querySelectorAll(".dot").forEach((d, idx) =>
-        d.classList.toggle("on", idx === current));
+        caption.classList.remove("fade");
+      };
+      if (instant) {
+        apply();
+      } else {
+        img.classList.add("fade");
+        caption.classList.add("fade");
+        setTimeout(apply, 250);
+      }
+
+      // Fortschrittsanimation neu starten
+      dots.forEach(d => d.classList.remove("on"));
+      void dock.offsetWidth;
+      dots[current].classList.add("on");
     }
 
-    function restart() {
-      clearInterval(timer);
-      timer = setInterval(() => show(current + 1), INTERVAL_MS);
-    }
+    // Wenn der Fortschrittsbalken voll ist -> nächstes Bild
+    dock.addEventListener("animationend", e => {
+      if (e.animationName === "fill") show(current + 1);
+    });
 
-    document.getElementById("prev").onclick = () => { show(current - 1); restart(); };
-    document.getElementById("next").onclick = () => { show(current + 1); restart(); };
+    document.getElementById("prev").onclick = () => show(current - 1);
+    document.getElementById("next").onclick = () => show(current + 1);
 
-    show(0);
-    restart();
+    // Tastatur: Pfeiltasten links/rechts
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft")  show(current - 1);
+      if (e.key === "ArrowRight") show(current + 1);
+    });
+
+    // Wischen auf dem Handy
+    let touchX = null;
+    slider.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener("touchend", e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
+      touchX = null;
+    });
+
+    show(0, true);
   </script>
 </body>
 </html>
