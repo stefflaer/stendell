@@ -189,7 +189,7 @@ footer {
   font-size: 0.9rem;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1200px) {
   header { padding: 10px 14px; }
   .logo { height: 32px; }
   header h1 { font-size: 1.3rem; }
