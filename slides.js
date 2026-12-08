@@ -2,9 +2,9 @@
 // src   = Pfad zur Bilddatei im Ordner "bilder"
 // title = Text, der unten im Bild angezeigt wird
 const slides = [
-  { src: "bilder/bild1.jpg", title: "Futuristische Technologien" },
-  { src: "bilder/bild2.jpg", title: "Titel für Bild 2" },
-  { src: "bilder/bild3.jpg", title: "Titel für Bild 3" }
+  { src: "futuristic-car.png", title: "Futuristische Technologien" },
+  { src: "exotic-biodiversity.png", title: "Exotische Artenvielfalt" },
+  { src: "stunning-airport.png", title: "Atemberaubender Flughafen" }
 ];
 
 // Wie lange ein Bild angezeigt wird (in Millisekunden, 8000 = 8 Sekunden)
