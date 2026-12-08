@@ -1,7 +1,7 @@
 /* ====== EINSTELLUNGEN (hier kannst du schnell etwas anpassen) ====== */
 :root {
-  --slider-width: 900px;      /* maximale Breite des Bild-Sliders */
-  --slider-ratio: 2.07 / 1;   /* Seitenverhältnis (Breite / Höhe) */
+  --slider-width: 1200px;      /* maximale Breite des Bild-Sliders */
+  --slider-ratio: 16 / 9;   /* Seitenverhältnis (Breite / Höhe) */
   --accent: #e8d44d;          /* Akzentfarbe (gelb) */
   --bg: #12141a;
   --panel: #1a1d26;
@@ -74,7 +74,7 @@ main { max-width: var(--slider-width); margin: 0 auto; padding: 28px 16px; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.25);   /* 1.25 = 25 % größer, 1.0 = normal, 1.5 = 50 % */
+  transform: scale(1.0);   /* 1.25 = 25 % größer, 1.0 = normal, 1.5 = 50 % */
   opacity: 1;
   transition: opacity 0.25s;
 }
