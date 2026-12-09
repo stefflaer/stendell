@@ -208,3 +208,26 @@ body.backrooms {
 }
 body.backrooms main { padding-top: 120px; }
 body.backrooms a { color: #4a4210; font-weight: 700; }
+
+/* Handy: Kopfzeile in zwei Zeilen */
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .brand { justify-content: center; }
+  nav {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  nav a {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
