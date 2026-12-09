@@ -7,14 +7,15 @@
   <link rel="icon" type="image/png" href="brandenburg-wappen.png">
   <link rel="stylesheet" href="style.css">
   <style>
-  .quote-section { margin-top: 36px; }
+ .quote-section { margin-top: 56px; }   /* vorher 36px: mehr Abstand zu den Bildern */
 
-  .quote-intro {
-    margin: 0 0 18px;
-    font-size: 1.1rem;
-    line-height: 1.5;
-    color: #c5cde0;
-  }
+.quote-intro {
+  margin: 0 0 22px;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);   /* vorher 1.1rem: größerer Titel */
+  font-weight: 600;
+  line-height: 1.4;
+  color: #c5cde0;
+}
   .quote-intro strong { color: var(--accent); }
 
   .quote-card {
