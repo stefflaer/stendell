@@ -230,9 +230,8 @@ body.backrooms a { color: #4a4210; font-weight: 700; }
     font-size: 0.9rem;
     white-space: nowrap;
   }
-}
 
-/* Karte */
+  /* Karte */
 .map-section { margin-top: 32px; }
 .map-section h2 { margin: 0 0 14px; }
 
@@ -280,3 +279,4 @@ body.backrooms a { color: #4a4210; font-weight: 700; }
   font-size: 0.9rem;
 }
 .map-link:hover { text-decoration: underline; }
+}
