@@ -6,6 +6,80 @@
   <title>Stendell</title>
   <link rel="icon" type="image/png" href="brandenburg-wappen.png">
   <link rel="stylesheet" href="style.css">
+  <style>
+  .quote-section { margin-top: 36px; }
+
+  .quote-intro {
+    margin: 0 0 18px;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #c5cde0;
+  }
+  .quote-intro strong { color: var(--accent); }
+
+  .quote-card {
+    position: relative;
+    margin: 0;
+    padding: 28px 24px 24px;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background:
+      radial-gradient(500px 220px at 50% 0, rgba(91, 155, 255, 0.18), transparent 70%),
+      var(--panel);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Blase mit Silhouette */
+  .quote-avatar {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 22px;
+    display: grid;
+    place-items: center;
+    border: 3px solid #5b9bff;
+    border-radius: 50%;
+    background: #1f2a44;
+    animation: bob 4s ease-in-out infinite;
+  }
+  .quote-avatar svg { width: 62px; height: 62px; fill: #5b9bff; }
+
+  /* Sprechblasen-Spitze nach unten */
+  .quote-avatar::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    width: 16px;
+    height: 16px;
+    background: #1f2a44;
+    border-right: 3px solid #5b9bff;
+    border-bottom: 3px solid #5b9bff;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .quote-card blockquote {
+    margin: 0;
+    font-size: clamp(1.2rem, 3.2vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.4;
+    font-style: italic;
+  }
+  .quote-card figcaption {
+    margin-top: 14px;
+    color: #7a8194;
+    font-size: 0.95rem;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quote-avatar { animation: none; }
+  }
+</style>
 </head>
 <body>
 
