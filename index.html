@@ -44,6 +44,20 @@
       <div class="dock" id="dots"></div>
     </section>
 
+<section class="map-section">
+  <h2>Stendell: Lokalisiert im Herzen von Stendell</h2>
+  <div class="map-box" id="map-box">
+    <div class="map-placeholder">
+      <p>Die Karte wird von Google Maps geladen. Dabei werden Daten an Google übertragen.</p>
+      <button id="map-load">🗺️ Karte laden</button>
+    </div>
+  </div>
+  <a class="map-link" target="_blank" rel="noopener"
+     href="https://www.google.com/maps/search/?api=1&query=Stendell,+Schwedt/Oder,+Brandenburg">
+    In Google Maps öffnen ↗
+  </a>
+</section>
+    
     <section class="content">
       <h2>Willkommen bei Stendell</h2>
       <p>Hier kommt bald mehr. Bleib dran.</p>
@@ -127,5 +141,12 @@
 
     show(0, true);
   </script>
-</body>
+<script>
+  document.getElementById("map-load").onclick = () => {
+    document.getElementById("map-box").innerHTML =
+      '<iframe title="Karte von Stendell" loading="lazy" allowfullscreen ' +
+      'referrerpolicy="no-referrer-when-downgrade" ' +
+      'src="https://www.google.com/maps?q=Stendell,+Schwedt/Oder,+Brandenburg&z=14&output=embed"></iframe>';
+  };
+</script></body>
 </html>
