@@ -1,0 +1,178 @@
+/* Geheime Konsole hinter dem Slider (wird von console.js aufgebaut) */
+
+/* Bühne: Konsole (hinten) + Slider (vorne) auf derselben Fläche */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--slider-ratio, 2.07 / 1);
+  border-radius: 16px;
+}
+.stage .slider {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  z-index: 2;
+}
+
+/* Handy: wenn die Konsole sichtbar wird, bekommt sie mehr Höhe */
+@media (max-width: 600px) {
+  .stage.open { aspect-ratio: auto; min-height: 300px; }
+}
+
+/* ===== Slider fällt herunter ===== */
+.slider.falling {
+  transform-origin: 15% 0%;
+  animation: slider-fall 1.7s forwards;
+}
+@keyframes slider-fall {
+  0%   { transform: translate(0, 0) rotate(0);            animation-timing-function: ease-in-out; }
+  6%   { transform: translate(-7px, 0) rotate(-0.5deg); }
+  12%  { transform: translate(7px, 0) rotate(0.5deg); }
+  18%  { transform: translate(-5px, 1px) rotate(-0.4deg); }
+  24%  { transform: translate(5px, 0) rotate(0.3deg); }
+  30%  { transform: translate(0, 0) rotate(0);            animation-timing-function: ease-out; }
+  42%  { transform: translate(0, 14px) rotate(2deg);      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  100% { transform: translate(60px, 125vh) rotate(16deg); }
+}
+/* kurzes rotes Flackern beim Lösen */
+.slider.falling::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 60, 60, 0.28) 0 2px, transparent 2px 5px);
+  animation: slider-glitch 0.55s steps(3) 1 forwards;
+}
+@keyframes slider-glitch {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  40%  { opacity: 0.3; }
+  60%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== Konsole ===== */
+.console {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #4a4410;
+  background: radial-gradient(120% 90% at 50% 0, #14130a 0%, #07070a 70%);
+  color: #e8d44d;
+  font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: clamp(0.72rem, 1.5vw, 0.92rem);
+  line-height: 1.45;
+  text-shadow: 0 0 6px rgba(232, 212, 77, 0.45);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(232, 212, 77, 0.06);
+  visibility: hidden;       /* erst sichtbar, wenn der Slider fällt */
+}
+.stage.open .console { visibility: visible; }
+
+/* Bildschirm-Effekte: Scanlines + dunkle Ränder */
+.console::before,
+.console::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.console::before {
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+}
+.console::after {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.console-out {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4410 transparent;
+}
+.stage.revealed .console-out { animation: crt-flicker 6s infinite; }
+
+.line { white-space: pre-wrap; word-break: break-word; }
+.line.dim  { opacity: 0.55; }
+.line.cmd  { color: #fff; text-shadow: none; }
+.line.err  { color: #ff6b5e; text-shadow: 0 0 6px rgba(255, 90, 70, 0.5); }
+.line.warn { color: #ffb347; text-shadow: 0 0 6px rgba(255, 179, 71, 0.4); }
+.line.ok   { color: #9be37a; text-shadow: 0 0 6px rgba(155, 227, 122, 0.4); }
+
+/* Eingabezeile */
+.console-in {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(232, 212, 77, 0.25);
+}
+.console-in.ready { display: flex; }
+.console-in .prompt { white-space: nowrap; opacity: 0.8; }
+.console-in input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-shadow: inherit;
+  caret-color: #e8d44d;
+}
+@media (max-width: 600px) {
+  .console-in input { font-size: 16px; }   /* verhindert Zoom auf dem iPhone */
+}
+
+/* Fehler: kurzes Wackeln */
+.console.hit .console-out { animation: console-hit 0.3s; }
+@keyframes console-hit {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-4px); }
+  40%  { transform: translateX(4px); }
+  60%  { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+/* Erfolg: noclip -> Bild zittert, danach Überblendung in Backrooms-Gelb */
+.console.noclip .console-out { animation: noclip-glitch 0.12s steps(2) infinite; }
+@keyframes noclip-glitch {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(-3px, 1px) skewX(2deg); filter: hue-rotate(40deg); }
+  100% { transform: translate(3px, -1px); }
+}
+.noclip-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #c9b84a;
+  opacity: 0;
+  transition: opacity 1.4s ease-in;
+}
+.noclip-overlay.on { opacity: 1; }
+
+@keyframes crt-flicker {
+  0%, 91%, 100% { opacity: 1; }
+  92%  { opacity: 0.86; }
+  94%  { opacity: 1; }
+  97%  { opacity: 0.92; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.revealed .console-out,
+  .console.hit .console-out,
+  .console.noclip .console-out { animation: none; }
+  .noclip-overlay { transition: none; }
+}
