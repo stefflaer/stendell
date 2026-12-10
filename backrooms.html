@@ -4,13 +4,106 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>??? – Stendell</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="bilder/wappen.png">
+  <link rel="stylesheet" href="backrooms/game.css">
 </head>
-<body class="backrooms">
-  <main>
-    <h1>Du hast den falschen Weg genommen...</h1>
-    <p>Hier entsteht bald ein Minigame.</p>
-    <p><a href="index.html">← Zurück zur Startseite</a></p>
-  </main>
+<body>
+  <canvas id="view"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="timer">00:00.0</div>
+    <div id="objective"><b id="obj-level">LEVEL 0</b><span id="obj-text"></span></div>
+    <div id="cross"></div>
+    <div id="prompt"></div>
+    <div id="holdbar"><i></i></div>
+    <div id="toasts"></div>
+    <div id="vitals">
+      <div class="bar" title="Ausdauer"><i id="b-stam"></i></div>
+      <div id="inv">
+        <span id="i-flash" class="chip hidden"><em>F</em> Lampe <b id="i-charge">100%</b></span>
+        <span id="i-bat" class="chip hidden"><em>R</em> Batterien <b id="i-bat-n">0</b></span>
+        <span id="i-water" class="chip hidden"><em>Q</em> Mandelwasser <b id="i-water-n">0</b></span>
+        <span id="i-fuse" class="chip hidden">Sicherungen <b id="i-fuse-n">0/3</b></span>
+        <span id="i-valve" class="chip hidden">Ventile <b id="i-valve-n">0/3</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level-Karte -->
+  <div id="levelcard" class="hidden">
+    <small id="lc-sub">Du bist durchgeklippt.</small>
+    <h1 id="lc-title">LEVEL 0</h1>
+    <h2 id="lc-name">Die Lobby</h2>
+    <p id="lc-class"></p>
+    <p id="lc-hint"></p>
+  </div>
+
+  <!-- Notiz -->
+  <div id="note" class="overlay hidden">
+    <div class="paper">
+      <h3 id="note-title"></h3>
+      <p id="note-text"></p>
+      <small>[E] oder [Esc] schließen</small>
+    </div>
+  </div>
+
+  <!-- Tod -->
+  <div id="death" class="overlay hidden">
+    <div class="center">
+      <h2>ES HAT DICH GEFUNDEN</h2>
+      <p id="death-sub">Du wachst am Anfang des Levels wieder auf.</p>
+      <button id="btn-retry" class="btn">Weiter</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>Pause</h2>
+      <label>Lautstärke <input id="s-vol" type="range" min="0" max="100" value="80"></label>
+      <label>Maus-Empfindlichkeit <input id="s-sens" type="range" min="20" max="250" value="100"></label>
+      <label>Grafik
+        <select id="s-gfx"><option value="high">Hoch</option><option value="mid" selected>Mittel</option><option value="low">Niedrig</option></select>
+      </label>
+      <label class="chk"><input id="s-fps" type="checkbox"> FPS anzeigen</label>
+      <div class="row">
+        <button id="btn-resume" class="btn">Weiterspielen</button>
+        <a id="btn-quit" class="btn ghost" href="index.html">Zur Startseite</a>
+      </div>
+      <p class="keys">
+        <b>WASD</b> Bewegen · <b>Maus</b> Umsehen · <b>Shift</b> Rennen · <b>C</b> Ducken<br>
+        <b>E</b> Benutzen (halten bei Ventilen) · <b>F</b> Lampe · <b>R</b> Batterie · <b>Q</b> Mandelwasser · <b>Tab</b> Ziel
+      </p>
+    </div>
+  </div>
+
+  <!-- Titel -->
+  <div id="title" class="overlay">
+    <div class="center">
+      <p class="eyebrow">Stendell · Geheimer Bereich</p>
+      <h1 class="glitchy" data-t="BACKROOMS">BACKROOMS</h1>
+      <p class="sub">Du hast den falschen Weg genommen. Sechs Level. Eine Uhr. Kein Zurück.</p>
+      <button id="btn-start" class="btn big">Betreten</button>
+      <p class="small">Kopfhörer empfohlen · Maus + Tastatur nötig · Vollbild mit F11</p>
+      <p class="small keys"><b>WASD</b> Bewegen · <b>Shift</b> Rennen · <b>C</b> Ducken · <b>E</b> Benutzen · <b>F</b> Lampe · <b>Esc</b> Pause</p>
+      <p><a class="back" href="index.html">← zurück zur Startseite</a></p>
+    </div>
+  </div>
+
+  <!-- Endsequenz -->
+  <div id="glitchout" class="hidden"><pre id="glitch-text"></pre></div>
+  <div id="fps" class="hidden"></div>
+
+  <!-- Hinweis für Handy / ohne WebGL -->
+  <div id="unsupported" class="overlay hidden">
+    <div class="center">
+      <h2>Nur für Computer</h2>
+      <p id="unsupported-msg">Dieses Spiel braucht Tastatur, Maus und WebGL. Öffne die Seite am PC.</p>
+      <p><a class="back" href="index.html">← zurück zur Startseite</a></p>
+    </div>
+  </div>
+
+  <script type="module" src="backrooms/main.js"></script>
 </body>
 </html>

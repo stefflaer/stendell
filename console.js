@@ -4,7 +4,7 @@
    - jede andere Eingabe ergibt einen wechselnden Fehlercode */
 (() => {
   // ====== EINSTELLUNGEN ======
-  const CLICKS_NEEDED  = 5;                  // so viele Klicks ...
+  const CLICKS_NEEDED  = 8;                  // so viele Klicks ...
   const WINDOW_MS      = 1000;               // ... innerhalb dieser Zeit (Millisekunden)
   const SECRET_COMMAND = "run noclip";       // der richtige Befehl
   const TARGET_PAGE    = "backrooms.html";   // Zielseite
@@ -264,6 +264,41 @@
 
   // Zurück-Button: Seite nicht im Zwischenzustand anzeigen
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+
+  // ---------- Rückkehr aus den Backrooms: Zeit anzeigen ----------
+  function fmt(ms) { const t = ms / 1000, m = Math.floor(t / 60); return String(m).padStart(2, "0") + ":" + (t - m * 60).toFixed(1).padStart(4, "0"); }
+  async function returnFromBackrooms() {
+    const q = new URLSearchParams(location.search);
+    let ms = parseInt(q.get("zeit"), 10), deaths = parseInt(q.get("tode"), 10) || 0, notes = null, best = null;
+    try {
+      const r = JSON.parse(sessionStorage.getItem("stendell_backrooms_finish") || "null");
+      if (r) { ms = r.ms; deaths = r.deaths; notes = r.notes; best = r.best; }
+      if (!best) best = parseFloat(localStorage.getItem("stendell_backrooms_best") || "0") || null;
+    } catch (e) { }
+    if (!(ms > 0)) return false;
+    triggered = true; locked = true;
+    slider.style.display = "none";
+    stage.classList.add("open", "revealed");
+    stage.scrollIntoView({ block: "nearest" });
+    const L = [
+      ["STENDELL-OS: Verbindung wiederhergestellt.", "ok"], [glitchLine(), "dim"],
+      [zalgo("Du bist zurück."), "warn"], [hexLine(), "dim"],
+      ["noclip.exe beendet (Exit-Code 0)", "ok"], ["", "dim"],
+      ["== SITZUNGSBERICHT ==", "ok"],
+      ["Zeit im Backrooms-Raum ... " + fmt(ms), "ok"],
+      ["Gefundene Notizen ........ " + (notes === null ? "?" : notes), "dim"],
+      ["Erwischt worden .......... " + deaths + "x", deaths ? "warn" : "ok"]
+    ];
+    if (best) L.push(["Bestzeit .................. " + fmt(best) + (best === ms ? "  (NEUER REKORD)" : ""), "ok"]);
+    L.push(["", "dim"], ["Erneut versuchen mit: run noclip", "dim"]);
+    for (const [t, c] of L) { print(t, c); await sleep(120 + rnd(160)); }
+    try { sessionStorage.removeItem("stendell_backrooms_finish"); } catch (e) { }
+    history.replaceState(null, "", location.pathname);
+    locked = false; form.classList.add("ready"); input.focus({ preventScroll: true }); scheduleAmbient();
+    return true;
+  }
+  if (location.hash === "#konsole") { returnFromBackrooms(); return; }
 
   // Testmodus: Seite mit #testkonsole aufrufen
   if (TEST_HASH && location.hash === TEST_HASH) setTimeout(triggerFall, 600);
