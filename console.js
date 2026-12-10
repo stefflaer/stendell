@@ -4,7 +4,7 @@
    - jede andere Eingabe ergibt einen wechselnden Fehlercode */
 (() => {
   // ====== EINSTELLUNGEN ======
-  const CLICKS_NEEDED  = 8;                  // so viele Klicks ...
+  const CLICKS_NEEDED  = 5;                  // so viele Klicks ...
   const WINDOW_MS      = 1000;               // ... innerhalb dieser Zeit (Millisekunden)
   const SECRET_COMMAND = "run noclip";       // der richtige Befehl
   const TARGET_PAGE    = "backrooms.html";   // Zielseite
